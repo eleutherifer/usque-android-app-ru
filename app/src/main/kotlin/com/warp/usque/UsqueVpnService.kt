@@ -66,8 +66,8 @@ class UsqueVpnService : VpnService() {
         manualStop.set(false)
 
         val configPath = intent?.getStringExtra("configPath") ?: File(filesDir, "config.json").absolutePath
-        val sni = intent?.getStringExtra("sni") ?: "360tv.ru"
-        val endpoint = intent?.getStringExtra("endpoint") ?: "162.159.198.2:443"
+        val sni = intent?.getStringExtra("sni") ?: "cdnjs.cloudflare.com"
+        val endpoint = intent?.getStringExtra("endpoint") ?: "162.159.198.1:8443"
         val splitMode = intent?.getBooleanExtra("splitMode", false) ?: false
         val transportPolicy = intent?.getStringExtra("transportPolicy") ?: "auto"
         val allowedApps = intent?.getStringArrayListExtra("allowedApps") ?: arrayListOf()

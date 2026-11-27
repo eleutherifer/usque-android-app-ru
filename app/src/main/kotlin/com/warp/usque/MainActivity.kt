@@ -293,7 +293,7 @@ class MainActivity : Activity() {
         defaultBtn.setOnClickListener {
             val defaultEndpoint = Usqueandroid.getDefaultEndpoint(configFile.absolutePath, transportPolicyFromSpinner() == "http2")
             endpointInput.setText(parseEndpointHost(defaultEndpoint))
-            portInput.setText(parseEndpointPort(defaultEndpoint, 443).toString())
+            portInput.setText(parseEndpointPort(defaultEndpoint, 8443).toString())
             refreshState(tr("Загружен endpoint по умолчанию", "Default endpoint loaded"))
         }
         saveLicenseBtn.setOnClickListener {
@@ -456,7 +456,7 @@ class MainActivity : Activity() {
         val profileCard = card()
         val profileBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(10), dp(14), dp(10)) }
         profileSpinner = Spinner(this).apply { background = round(surface2, dp(16), outline); setPadding(dp(10), 0, dp(10), 0) }
-        profileNameInput = input(tr("Название профиля", "Profile Name"), tr("Например：360tv.ru 443 / 360tv.ru 8443", "e.g. 360tv.ru 443 / 360tv.ru 8443"))
+        profileNameInput = input(tr("Название профиля", "Profile Name"), tr("Например：cdnjs.cloudflare.com 8443 / cdnjs.cloudflare.com 443", "e.g. cdnjs.cloudflare.com 8443 / cdnjs.cloudflare.com 443"))
         saveNewProfileBtn = secondaryButton(tr("Сохранить как новый", "Save as New"))
         overwriteProfileBtn = secondaryButton(tr("Перезаписать текущий", "Overwrite Current"))
         deleteProfileBtn = secondaryButton(tr("Удалить выбранный профиль", "Delete Profile"))
@@ -524,8 +524,8 @@ class MainActivity : Activity() {
         content.addView(sectionTitle(tr("Текущие параметры подключения", "Current Connection")))
         val config = card()
         val configBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(8), dp(14), dp(8)) }
-        sniInput = input("SNI", "360tv.ru")
-        endpointInput = input("Endpoint IP", "162.159.198.2")
+        sniInput = input("SNI", "cdnjs.cloudflare.com")
+        endpointInput = input("Endpoint IP", "162.159.198.1")
         portInput = input("Connect Port", "443")
         transportPolicySpinner = Spinner(this).apply {
             adapter = ArrayAdapter(
@@ -770,26 +770,35 @@ class MainActivity : Activity() {
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
                 profiles[o.getString("name")] = Profile(
-                    o.optString("sni", "360tv.ru"),
-                    o.optString("endpoint", "162.159.198.2"),
-                    o.optInt("port", 443),
+                    o.optString("sni", "cdnjs.cloudflare.com"),
+                    o.optString("endpoint", "162.159.198.1"),
+                    o.optInt("port", 8443),
                     readTransportPolicyFromJson(o)  // у старых профилей в JSON нет "transportPolicy" — тогда переходим со старого булева "http2"
                 )
             }
         }
         if (profiles.isEmpty()) {
-            profiles["360tv.ru:8443, colo1, auto"] = Profile("360tv.ru", "162.159.198.2", 8443, "auto")
-            profiles["360tv.ru:8443, colo2, auto"] = Profile("360tv.ru", "162.159.199.2", 8443, "auto")
-            profiles["360tv.ru:500, colo1, auto"] = Profile("360tv.ru", "162.159.198.2", 500, "auto")
-            profiles["360tv.ru:500, colo2, auto"] = Profile("360tv.ru", "162.159.199.2", 500, "auto")
-            profiles["360tv.ru:443, colo1, auto"] = Profile("360tv.ru", "162.159.198.2", 443, "auto")
-            profiles["360tv.ru:443, colo2, auto"] = Profile("360tv.ru", "162.159.199.2", 443, "auto")
-            profiles["nplus1.ru:8443, colo1, auto"] = Profile("nplus1.ru", "162.159.198.2", 8443, "auto")
-            profiles["nplus1.ru:8443, colo2, auto"] = Profile("nplus1.ru", "162.159.199.2", 8443, "auto")
-            profiles["nplus1.ru:500, colo1, auto"] = Profile("nplus1.ru", "162.159.198.2", 500, "auto")
-            profiles["nplus1.ru:500, colo2, auto"] = Profile("nplus1.ru", "162.159.199.2", 500, "auto")
-            profiles["nplus1.ru:443, colo1, auto"] = Profile("nplus1.ru", "162.159.198.2", 443, "auto")
-            profiles["nplus1.ru:443, colo2, auto"] = Profile("nplus1.ru", "162.159.199.2", 443, "auto")
+            profiles["162.159.198.1:8443 cdnjs.cloudflare.com h3"  ] = Profile("cdnjs.cloudflare.com", "162.159.198.1", 8443, "h3"  )
+            profiles["162.159.199.1:8443 cdnjs.cloudflare.com h3"  ] = Profile("cdnjs.cloudflare.com", "162.159.199.1", 8443, "h3"  )
+            profiles["162.159.198.2:8443 cdnjs.cloudflare.com auto"] = Profile("cdnjs.cloudflare.com", "162.159.198.2", 8443, "auto")
+            profiles["162.159.199.2:8443 cdnjs.cloudflare.com auto"] = Profile("cdnjs.cloudflare.com", "162.159.199.2", 8443, "auto")
+            profiles["162.159.198.0:8443 cdnjs.cloudflare.com h2"  ] = Profile("cdnjs.cloudflare.com", "162.159.198.0", 8443, "h2"  )
+            profiles["162.159.199.0:8443 cdnjs.cloudflare.com h2"  ] = Profile("cdnjs.cloudflare.com", "162.159.199.0", 8443, "h2"  )
+
+            profiles["162.159.198.1:500  cdnjs.cloudflare.com h3"  ] = Profile("cdnjs.cloudflare.com", "162.159.198.1",  500, "h3"  )
+            profiles["162.159.199.1:500  cdnjs.cloudflare.com h3"  ] = Profile("cdnjs.cloudflare.com", "162.159.199.1",  500, "h3"  )
+            profiles["162.159.198.2:500  cdnjs.cloudflare.com auto"] = Profile("cdnjs.cloudflare.com", "162.159.198.2",  500, "auto")
+            profiles["162.159.199.2:500  cdnjs.cloudflare.com auto"] = Profile("cdnjs.cloudflare.com", "162.159.199.2",  500, "auto")
+            profiles["162.159.198.0:500  cdnjs.cloudflare.com h2"  ] = Profile("cdnjs.cloudflare.com", "162.159.198.0",  500, "h2"  )
+            profiles["162.159.199.0:500  cdnjs.cloudflare.com h2"  ] = Profile("cdnjs.cloudflare.com", "162.159.199.0",  500, "h2"  )
+
+            profiles["162.159.198.1:443  cdnjs.cloudflare.com h3"  ] = Profile("cdnjs.cloudflare.com", "162.159.198.1",  443, "h3"  )
+            profiles["162.159.199.1:443  cdnjs.cloudflare.com h3"  ] = Profile("cdnjs.cloudflare.com", "162.159.199.1",  443, "h3"  )
+            profiles["162.159.198.2:443  cdnjs.cloudflare.com auto"] = Profile("cdnjs.cloudflare.com", "162.159.198.2",  443, "auto")
+            profiles["162.159.199.2:443  cdnjs.cloudflare.com auto"] = Profile("cdnjs.cloudflare.com", "162.159.199.2",  443, "auto")
+            profiles["162.159.198.0:443  cdnjs.cloudflare.com h2"  ] = Profile("cdnjs.cloudflare.com", "162.159.198.0",  443, "h2"  )
+            profiles["162.159.199.0:443  cdnjs.cloudflare.com h2"  ] = Profile("cdnjs.cloudflare.com", "162.159.199.0",  443, "h2"  )
+
             persistProfiles()
         }
         refreshProfileSpinner()
@@ -880,14 +889,14 @@ class MainActivity : Activity() {
     private fun saveAsNewProfile() {
         val base = profileNameInput.text?.toString().orEmpty().trim().ifBlank { normalizedEndpoint() }
         val name = uniqueProfileName(base)
-        profiles[name] = Profile(sniInput.text?.toString().orEmpty().ifBlank { "360tv.ru" }, normalizedEndpointHost(), normalizedPort(), transportPolicyFromSpinner())
+        profiles[name] = Profile(sniInput.text?.toString().orEmpty().ifBlank { "cdnjs.cloudflare.com" }, normalizedEndpointHost(), normalizedPort(), transportPolicyFromSpinner())
         persistProfiles(); refreshProfileSpinner(); profileNameInput.setText(name); syncConfigProfileSpinner(name); toast(tr("Сохранено как новый профиль: $name", "Saved as new profile: $name"))
     }
     private fun overwriteSelectedProfile() {
         val selected = selectedProfileName()
         val name = selected.ifBlank { profileNameInput.text?.toString().orEmpty().trim() }
         if (name.isBlank()) return toast(tr("Сначала выберите профиль", "Select a profile first"))
-        profiles[name] = Profile(sniInput.text?.toString().orEmpty().ifBlank { "360tv.ru" }, normalizedEndpointHost(), normalizedPort(), transportPolicyFromSpinner())
+        profiles[name] = Profile(sniInput.text?.toString().orEmpty().ifBlank { "cdnjs.cloudflare.com" }, normalizedEndpointHost(), normalizedPort(), transportPolicyFromSpinner())
         persistProfiles(); refreshProfileSpinner(); profileNameInput.setText(name); syncConfigProfileSpinner(name)
         if (currentProfileName() == name) { setCurrentProfileName(name); refreshHomeProfileSpinner(); updateCurrentProfileUi() }
         toast(tr("Текущий профиль перезаписан：$name", "Current profile overwritten: $name"))
@@ -918,10 +927,10 @@ class MainActivity : Activity() {
     }
     private fun loadSavedState() {
         loadProfiles()
-        val saved = prefs.getString("endpoint", "162.159.198.2:443") ?: "162.159.198.2:443"
+        val saved = prefs.getString("endpoint", "162.159.198.1:8443") ?: "162.159.198.1:8443"
         endpointInput.setText(parseEndpointHost(saved))
-        portInput.setText(prefs.getInt("connectPort", parseEndpointPort(saved, 443)).toString())
-        sniInput.setText(prefs.getString("sni", "360tv.ru") ?: "360tv.ru")
+        portInput.setText(prefs.getInt("connectPort", parseEndpointPort(saved, 8443)).toString())
+        sniInput.setText(prefs.getString("sni", "cdnjs.cloudflare.com") ?: "cdnjs.cloudflare.com")
         selectedPackages.clear(); selectedPackages.addAll(prefs.getStringSet("selectedPackages", emptySet()) ?: emptySet())
         splitModeSwitch.isChecked = prefs.getBoolean("splitMode", false)
         setTransportPolicySpinner(readTransportPolicyPref())
@@ -1130,7 +1139,7 @@ class MainActivity : Activity() {
     }
 
     private fun startTunnelNow() {
-        val sni = sniInput.text?.toString().orEmpty().ifBlank { "360tv.ru" }
+        val sni = sniInput.text?.toString().orEmpty().ifBlank { "cdnjs.cloudflare.com" }
         val endpoint = "${normalizedEndpointHost()}:${normalizedPort()}"
         val splitMode = splitModeSwitch.isChecked
         val transportPolicy = transportPolicyFromSpinner()
@@ -1182,10 +1191,10 @@ class MainActivity : Activity() {
     }
 
     private fun onTunnelStopped(msg: String) { vpnRunning = false; refreshState(msg); log(msg) }
-    private fun normalizedEndpointHost(): String = parseEndpointHost(endpointInput.text?.toString().orEmpty().trim().ifBlank { "162.159.198.2" }).ifBlank { "162.159.198.2" }
-    private fun normalizedPort(): Int = (portInput.text?.toString().orEmpty().trim().toIntOrNull() ?: parseEndpointPort(endpointInput.text?.toString().orEmpty(), 443)).coerceIn(1, 65535)
+    private fun normalizedEndpointHost(): String = parseEndpointHost(endpointInput.text?.toString().orEmpty().trim().ifBlank { "162.159.198.1" }).ifBlank { "162.159.198.1" }
+    private fun normalizedPort(): Int = (portInput.text?.toString().orEmpty().trim().toIntOrNull() ?: parseEndpointPort(endpointInput.text?.toString().orEmpty(), 8443)).coerceIn(1, 65535)
     private fun normalizedEndpoint(): String = "${normalizedEndpointHost()}:${normalizedPort()}"
-    private fun parseEndpointHost(value: String): String { val v = value.trim(); if (v.isBlank()) return "162.159.198.2"; if (v.startsWith("[") && v.contains("]")) return v.substringAfter("[").substringBefore("]"); return if (v.count { it == ':' } == 1) v.substringBefore(':') else v }
+    private fun parseEndpointHost(value: String): String { val v = value.trim(); if (v.isBlank()) return "162.159.198.1"; if (v.startsWith("[") && v.contains("]")) return v.substringAfter("[").substringBefore("]"); return if (v.count { it == ':' } == 1) v.substringBefore(':') else v }
     private fun parseEndpointPort(value: String, fallback: Int): Int { val v = value.trim(); val p = when { v.startsWith("[") && v.contains("]:") -> v.substringAfter("]:"); v.count { it == ':' } == 1 -> v.substringAfter(':'); else -> "" }; return p.toIntOrNull()?.takeIf { it in 1..65535 } ?: fallback }
     private fun log(msg: String) {
         logText.text = msg
@@ -1298,7 +1307,7 @@ class MainActivity : Activity() {
         val p = JSONObject()
         p.put("sni", prefs.getString("sni", ""))
         p.put("endpoint", prefs.getString("endpoint", ""))
-        p.put("connectPort", prefs.getInt("connectPort", 443))
+        p.put("connectPort", prefs.getInt("connectPort", 8443))
         p.put("transportPolicy", readTransportPolicyPref())
         p.put("splitMode", prefs.getBoolean("splitMode", false))
         p.put("currentProfileName", prefs.getString("currentProfileName", ""))

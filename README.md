@@ -1,6 +1,6 @@
 # В данном форке:
 - заменена используемая для регистрации ссылка на API на незабаненную ссылку на API для ZT
-- заменена конечная точка по умолчанию на 360tv.ru:443
+- заменена конечная точка по умолчанию на cdnjs.cloudflare.com:8443
 - китайский язык заменён на русский
 - обновлена библиотека Usque на версию v4.2.1
 - добавлен режим HTTP/2
@@ -134,8 +134,8 @@ docs/github-actions-signing.md
 
 | Parameter | Example / Default | Description |
 |-----------|-------------------|-------------|
-| SNI | `360tv.ru` | TLS SNI value used by the tunnel |
-| Endpoint | `162.159.198.2:443` | WARP / MASQUE endpoint |
+| SNI | `cdnjs.cloudflare.com` | TLS SNI value used by the tunnel |
+| Endpoint | `162.159.198.1:8443` | WARP / MASQUE endpoint |
 | Mode | Global / Per-App | Traffic routing mode |
 
 ## 🏗️ Architecture
